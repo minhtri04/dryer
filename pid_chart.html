@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      background: #07111A;
+      font-family: Arial, sans-serif;
+      color: white;
+    }
+
+    .chart-box {
+      width: 100%;
+      height: 100vh;
+      background: #07111A;
+      border: 2px solid #00E5FF;
+      border-radius: 18px;
+      padding: 12px;
+      box-sizing: border-box;
+    }
+
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .title {
+      font-size: 16px;
+      font-weight: bold;
+      color: #ffffff;
+    }
+
+    .legend {
+      font-size: 12px;
+      color: #ffffff;
+    }
+
+    canvas {
+      width: 100%;
+      height: 260px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="chart-box">
+    <div class="title-row">
+      <div class="title">BIỂU ĐỒ PID</div>
+      <div class="legend">PV (°C) / SP (°C)</div>
+    </div>
+
+    <canvas id="pidChart"></canvas>
+  </div>
+
+  <script>
+    const labels = [];
+    const pvData = [];
+    const spData = [];
+
+    const ctx = document.getElementById('pidChart').getContext('2d');
+
+    const chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'PV (°C)',
+            data: pvData,
+            borderColor: '#00E5FF',
+            backgroundColor: 'rgba(0, 229, 255, 0.1)',
+            borderWidth: 3,
+            tension: 0.35,
+            pointRadius: 0
+          },
+          {
+            label: 'SP (°C)',
+            data: spData,
+            borderColor: '#FF7A1A',
+            borderWidth: 3,
+            borderDash: [8, 6],
+            tension: 0,
+            pointRadius: 0
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        plugins: {
+          legend: {
+            labels: {
+              color: '#FFFFFF'
+            }
+          }
+        },
+        scales: {
+          x: {
+            title: {
+              display: true,
+              text: 'Thời gian',
+              color: '#FFFFFF'
+            },
+            ticks: {
+              color: '#FFFFFF'
+            },
+            grid: {
+              color: 'rgba(255,255,255,0.12)'
+            }
+          },
+          y: {
+            title: {
+              display: true,
+              text: 'Nhiệt độ (°C)',
+              color: '#FFFFFF'
+            },
+            min: 0,
+            max: 100,
+            ticks: {
+              color: '#FFFFFF'
+            },
+            grid: {
+              color: 'rgba(255,255,255,0.12)'
+            }
+          }
+        }
+      }
+    });
+
+    function addData(time, pv, sp) {
+      labels.push(time);
+      pvData.push(Number(pv));
+      spData.push(Number(sp));
+
+      if (labels.length > 20) {
+        labels.shift();
+        pvData.shift();
+        spData.shift();
+      }
+
+      chart.update();
+    }
+
+    // dữ liệu test ban đầu
+    addData("08:00", 25, 60);
+    addData("08:10", 32, 60);
+    addData("08:20", 41, 60);
+    addData("08:30", 50, 60);
+    addData("08:40", 58, 60);
+  </script>
+</body>
+</html>
